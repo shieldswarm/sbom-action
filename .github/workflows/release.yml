@@ -5,12 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
-  group: release-please-main
+  group: release-please-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -19,23 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Create release automation token
+      - name: Generate GitHub App token
         id: app
-        if: vars.RELEASE_PLEASE_APP_ID != ''
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          app-id: ${{ vars.RELEASE_PLEASE_APP_ID }}
+          client-id: ${{ vars.RELEASE_PLEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-issues: write
-          permission-pull-requests: write
-          repositories: ${{ github.event.repository.name }}
 
       - name: Run Release Please
         id: release
         uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
-          token: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app.outputs.token }}
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
@@ -46,7 +39,7 @@ jobs:
         with:
           ref: ${{ steps.release.outputs.tag_name }}
           fetch-depth: 0
-          token: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app.outputs.token }}
 
       - name: Update floating major tag
         if: steps.release.outputs.release_created == 'true' && steps.release.outputs.prerelease != 'true'
