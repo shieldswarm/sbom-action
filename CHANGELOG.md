@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/shieldswarm/sbom-action/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+
+### Features
+
+* **action:** remove cli-token input now that shieldswarm/cli is public ([#5](https://github.com/shieldswarm/sbom-action/issues/5)) ([26a3967](https://github.com/shieldswarm/sbom-action/commit/26a3967c26b1690b5b8daf1e6193a09ac88378e8))
+
 ## 1.0.0 (2026-12-15)
 
 
