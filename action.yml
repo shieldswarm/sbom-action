@@ -44,9 +44,6 @@ inputs:
     description: "ShieldSwarm CLI release tag to download and verify (e.g. v1.1.0)."
     required: false
     default: "v1.1.0"
-  cli-token:
-    description: "Optional GitHub token for downloading shieldswarm/cli releases while the CLI repository is private."
-    required: false
 
 outputs:
   sbom-id:
@@ -92,5 +89,4 @@ runs:
         INPUT_API_URL: ${{ inputs.api-url }}
         INPUT_TIMEOUT: ${{ inputs.timeout }}
         INPUT_CLI_VERSION: ${{ inputs.cli-version }}
-        INPUT_CLI_TOKEN: ${{ inputs.cli-token }}
       run: "${GITHUB_ACTION_PATH}/scripts/run.sh"

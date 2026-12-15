@@ -20,10 +20,6 @@ if [[ -z "${SHIELDSWARM_API_KEY:-}" ]]; then
   exit 2
 fi
 
-if [[ -n "${INPUT_CLI_TOKEN:-}" ]]; then
-  echo "::add-mask::${INPUT_CLI_TOKEN}"
-fi
-
 detect_os() {
   local raw="${RUNNER_OS:-$(uname -s)}"
   case "${raw}" in
@@ -74,29 +70,6 @@ download_release_asset() {
   if [[ -n "${SHIELDSWARM_CLI_DOWNLOAD_BASE_URL:-}" ]]; then
     curl -fsSL --retry 3 --retry-delay 2 \
       "${SHIELDSWARM_CLI_DOWNLOAD_BASE_URL%/}/${asset_name}" \
-      -o "${dest}"
-    return
-  fi
-
-  if [[ -n "${INPUT_CLI_TOKEN:-}" ]]; then
-    local api_base="${GITHUB_API_URL:-https://api.github.com}"
-    local release_json
-    release_json="$(curl -fsSL --retry 3 --retry-delay 2 \
-      -H "Authorization: Bearer ${INPUT_CLI_TOKEN}" \
-      -H "Accept: application/vnd.github+json" \
-      -H "X-GitHub-Api-Version: 2022-11-28" \
-      "${api_base}/repos/${CLI_REPO}/releases/tags/${CLI_VERSION}")"
-    local asset_url
-    asset_url="$(printf '%s' "${release_json}" | jq -r --arg name "${asset_name}" '.assets[] | select(.name == $name) | .url' | head -n 1)"
-    if [[ -z "${asset_url}" || "${asset_url}" == "null" ]]; then
-      echo "::error::Release asset '${asset_name}' not found in ${CLI_REPO}@${CLI_VERSION}" >&2
-      exit 1
-    fi
-    curl -fsSL --retry 3 --retry-delay 2 \
-      -H "Authorization: Bearer ${INPUT_CLI_TOKEN}" \
-      -H "Accept: application/octet-stream" \
-      -H "X-GitHub-Api-Version: 2022-11-28" \
-      "${asset_url}" \
       -o "${dest}"
     return
   fi
