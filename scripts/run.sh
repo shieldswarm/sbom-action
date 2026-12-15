@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Never trace commands so credentials cannot leak into runner logs.
 CLI_REPO="${SHIELDSWARM_CLI_REPO:-shieldswarm/cli}"
-CLI_VERSION="${INPUT_CLI_VERSION:-v1.0.0}"
+CLI_VERSION="${INPUT_CLI_VERSION:-v1.1.0}"
 
 if [[ ! "${CLI_VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
   echo "::error::Invalid cli-version '${CLI_VERSION}': expected a semver tag such as v1.0.0" >&2
@@ -183,18 +183,18 @@ if [[ -n "${INPUT_REQUEST_ID:-}" ]]; then
   args+=(--request-id "${INPUT_REQUEST_ID}")
 fi
 
-# Split hostnames on newlines and commas, skipping empty entries.
+# Split endpoints on newlines and commas, skipping empty entries.
 while IFS= read -r line || [[ -n "${line}" ]]; do
   [[ -z "${line}" ]] && continue
   IFS=',' read -r -a parts <<< "${line}"
-  for host in "${parts[@]+"${parts[@]}"}"; do
-    trimmed="${host#"${host%%[![:space:]]*}"}"
+  for endpoint in "${parts[@]+"${parts[@]}"}"; do
+    trimmed="${endpoint#"${endpoint%%[![:space:]]*}"}"
     trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
     if [[ -n "${trimmed}" ]]; then
-      args+=(--hostname "${trimmed}")
+      args+=(--endpoint "${trimmed}")
     fi
   done
-done <<< "${INPUT_HOSTNAMES:-}"
+done <<< "${INPUT_ENDPOINTS:-}"
 
 result_json="$("${CLI_BIN}" "${args[@]}")"
 

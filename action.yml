@@ -16,8 +16,8 @@ inputs:
   file:
     description: "Path to a CycloneDX JSON (1.4-1.7) or SPDX JSON (2.2-2.3) SBOM file (plain or gzip-compressed)."
     required: true
-  hostnames:
-    description: "Public hostnames served by this software (newline- or comma-separated, 1 to 20)."
+  endpoints:
+    description: "Public endpoints served by this software, such as api.example.com or api.example.com/auth (newline- or comma-separated, 1 to 20)."
     required: true
   subject:
     description: "Subject key without tag or digest (e.g. github.com/acme/api or ghcr.io/acme/api). Auto-detected from GITHUB_REPOSITORY when subject-kind is repository."
@@ -41,9 +41,9 @@ inputs:
     required: false
     default: "60s"
   cli-version:
-    description: "ShieldSwarm CLI release tag to download and verify (e.g. v1.0.0)."
+    description: "ShieldSwarm CLI release tag to download and verify (e.g. v1.1.0)."
     required: false
-    default: "v1.0.0"
+    default: "v1.1.0"
   cli-token:
     description: "Optional GitHub token for downloading shieldswarm/cli releases while the CLI repository is private."
     required: false
@@ -84,7 +84,7 @@ runs:
         INPUT_API_KEY: ${{ inputs.api-key }}
         INPUT_WORKSPACE: ${{ inputs.workspace }}
         INPUT_FILE: ${{ inputs.file }}
-        INPUT_HOSTNAMES: ${{ inputs.hostnames }}
+        INPUT_ENDPOINTS: ${{ inputs.endpoints }}
         INPUT_SUBJECT: ${{ inputs.subject }}
         INPUT_SUBJECT_KIND: ${{ inputs.subject-kind }}
         INPUT_GIT_SHA: ${{ inputs.git-sha }}
