@@ -44,23 +44,6 @@ In GitHub Actions, `subject` (e.g. `github.com/<owner>/<repo>`) and `git-sha` ar
     endpoints: api.example.com
 ```
 
-### Private CLI Repository Testing
-
-While `shieldswarm/cli` is private, pass `cli-token` with read access to `shieldswarm/cli` releases:
-
-```yaml
-- name: Upload SBOM to ShieldSwarm
-  uses: shieldswarm/sbom-action@v1
-  with:
-    api-key: ${{ secrets.SHIELDSWARM_API_KEY }}
-    workspace: ${{ vars.SHIELDSWARM_WORKSPACE }}
-    file: sbom.cdx.json
-    endpoints: api.example.com
-    cli-token: ${{ secrets.SHIELDSWARM_CLI_TOKEN }}
-```
-
-Once `shieldswarm/cli` is public, `cli-token` is not required.
-
 ## Inputs
 
 | Input | Required | Default | Description |
@@ -76,7 +59,6 @@ Once `shieldswarm/cli` is public, `cli-token` is not required.
 | `api-url` | No | `https://app.shieldswarm.com` | ShieldSwarm Control Plane URL. |
 | `timeout` | No | `60s` | Upload timeout duration. |
 | `cli-version` | No | `v1.1.0` | Pinned `shieldswarm/cli` release tag to download and verify. |
-| `cli-token` | No | — | Optional GitHub token for private `shieldswarm/cli` releases. |
 
 ## Outputs
 
