@@ -64,7 +64,7 @@ JSON
 EOF
 chmod +x "${STAGING_DIR}/shieldswarm"
 
-ARCHIVE_NAME="shieldswarm_1.0.0_${OS}_${ARCH}.tar.gz"
+ARCHIVE_NAME="shieldswarm_1.1.0_${OS}_${ARCH}.tar.gz"
 tar -czf "${RELEASE_DIR}/${ARCHIVE_NAME}" -C "${STAGING_DIR}" shieldswarm
 SHA="$(sha256_file "${RELEASE_DIR}/${ARCHIVE_NAME}")"
 printf '%s  %s\n' "${SHA}" "${ARCHIVE_NAME}" > "${RELEASE_DIR}/checksums.txt"
@@ -81,7 +81,7 @@ for _ in $(seq 1 20); do
   sleep 0.1
 done
 
-# Test 1: Happy path (verified download, multiline + comma hostnames, outputs, no secret leak).
+# Test 1: Happy path (verified download, multiline + comma endpoints, outputs, no secret leak).
 GITHUB_OUTPUT_FILE="${WORK_DIR}/github_output.txt"
 : > "${GITHUB_OUTPUT_FILE}"
 ARGS_FILE="${WORK_DIR}/cli_args.txt"
@@ -98,11 +98,11 @@ stdout_log="$(
   INPUT_API_KEY="ssw_sa_super_secret_test_key" \
   INPUT_WORKSPACE="11111111-1111-4111-8111-111111111111" \
   INPUT_FILE="sbom.cdx.json" \
-  INPUT_HOSTNAMES=$'api.acme.example, status.acme.example\napp.acme.example\n' \
+  INPUT_ENDPOINTS=$'api.acme.example, api.acme.example/auth\napp.acme.example\n' \
   INPUT_SUBJECT="github.com/acme/api" \
   INPUT_SUBJECT_KIND="repository" \
   INPUT_GIT_SHA="0123456789abcdef0123456789abcdef01234567" \
-  INPUT_CLI_VERSION="v1.0.0" \
+  INPUT_CLI_VERSION="v1.1.0" \
   "${ROOT_DIR}/scripts/run.sh"
 )"
 
@@ -112,8 +112,9 @@ if grep -q "ssw_sa_super_secret_test_key" <<< "$(printf '%s\n' "${stdout_log}" |
 fi
 
 grep -qx "ssw_sa_super_secret_test_key" "${KEY_FILE}"
+grep -qx -- "--endpoint" "${ARGS_FILE}"
 grep -qx "api.acme.example" "${ARGS_FILE}"
-grep -qx "status.acme.example" "${ARGS_FILE}"
+grep -qx "api.acme.example/auth" "${ARGS_FILE}"
 grep -qx "app.acme.example" "${ARGS_FILE}"
 grep -qx "sbom-id=sbom-test-001" "${GITHUB_OUTPUT_FILE}"
 grep -qx "components=42" "${GITHUB_OUTPUT_FILE}"
@@ -132,8 +133,8 @@ if RUNNER_TEMP="${BAD_TMP}" \
    INPUT_API_KEY="ssw_sa_super_secret_test_key" \
    INPUT_WORKSPACE="11111111-1111-4111-8111-111111111111" \
    INPUT_FILE="sbom.cdx.json" \
-   INPUT_HOSTNAMES="api.acme.example" \
-   INPUT_CLI_VERSION="v1.0.0" \
+   INPUT_ENDPOINTS="api.acme.example" \
+   INPUT_CLI_VERSION="v1.1.0" \
    "${ROOT_DIR}/scripts/run.sh" >/dev/null 2>&1; then
   echo "FAIL: tampered checksum unexpectedly succeeded" >&2
   exit 1
