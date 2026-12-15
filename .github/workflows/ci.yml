@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint shell scripts
+        run: shellcheck scripts/run.sh tests/test_run.sh
+      - name: Validate action.yml
+        run: python3 -c 'import yaml; yaml.safe_load(open("action.yml"))'
+      - name: Run runner script tests
+        run: bash tests/test_run.sh

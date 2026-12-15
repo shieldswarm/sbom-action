@@ -1,0 +1,96 @@
+name: "ShieldSwarm SBOM Upload"
+description: "Upload CycloneDX or SPDX JSON SBOMs to ShieldSwarm using the verified ShieldSwarm CLI."
+author: "ShieldSwarm"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "ShieldSwarm Service Account API key with sboms.write permission. Can also be provided via the SHIELDSWARM_API_KEY environment variable."
+    required: false
+  workspace:
+    description: "ShieldSwarm workspace UUID or workspaces/<uuid>."
+    required: true
+  file:
+    description: "Path to a CycloneDX JSON (1.4-1.7) or SPDX JSON (2.2-2.3) SBOM file (plain or gzip-compressed)."
+    required: true
+  hostnames:
+    description: "Public hostnames served by this software (newline- or comma-separated, 1 to 20)."
+    required: true
+  subject:
+    description: "Subject key without tag or digest (e.g. github.com/acme/api or ghcr.io/acme/api). Auto-detected from GITHUB_REPOSITORY when subject-kind is repository."
+    required: false
+  subject-kind:
+    description: "Subject kind: repository or image."
+    required: false
+    default: "repository"
+  git-sha:
+    description: "40- or 64-character hex commit SHA. Auto-detected from GITHUB_SHA if omitted."
+    required: false
+  request-id:
+    description: "Optional UUID idempotency key (auto-generated if omitted)."
+    required: false
+  api-url:
+    description: "ShieldSwarm Control Plane URL."
+    required: false
+    default: "https://app.shieldswarm.com"
+  timeout:
+    description: "Upload timeout duration (e.g. 60s, 2m)."
+    required: false
+    default: "60s"
+  cli-version:
+    description: "ShieldSwarm CLI release tag to download and verify (e.g. v1.0.0)."
+    required: false
+    default: "v1.0.0"
+  cli-token:
+    description: "Optional GitHub token for downloading shieldswarm/cli releases while the CLI repository is private."
+    required: false
+
+outputs:
+  sbom-id:
+    description: "ShieldSwarm ID of the uploaded SBOM."
+    value: ${{ steps.upload.outputs.sbom-id }}
+  format:
+    description: "Detected SBOM format (cyclonedx or spdx)."
+    value: ${{ steps.upload.outputs.format }}
+  spec-version:
+    description: "Detected SBOM specification version."
+    value: ${{ steps.upload.outputs.spec-version }}
+  components:
+    description: "Number of distinct identified packages in the SBOM."
+    value: ${{ steps.upload.outputs.components }}
+  unidentified-components:
+    description: "Number of packages without a package URL."
+    value: ${{ steps.upload.outputs.unidentified-components }}
+  open-findings:
+    description: "Number of open findings supported by the uploaded SBOM."
+    value: ${{ steps.upload.outputs.open-findings }}
+  current:
+    description: "Whether the uploaded SBOM is now the subject's current SBOM."
+    value: ${{ steps.upload.outputs.current }}
+  request-id:
+    description: "Idempotency request UUID used for the upload."
+    value: ${{ steps.upload.outputs.request-id }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Upload SBOM with ShieldSwarm CLI
+      id: upload
+      shell: bash
+      env:
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_WORKSPACE: ${{ inputs.workspace }}
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_HOSTNAMES: ${{ inputs.hostnames }}
+        INPUT_SUBJECT: ${{ inputs.subject }}
+        INPUT_SUBJECT_KIND: ${{ inputs.subject-kind }}
+        INPUT_GIT_SHA: ${{ inputs.git-sha }}
+        INPUT_REQUEST_ID: ${{ inputs.request-id }}
+        INPUT_API_URL: ${{ inputs.api-url }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_CLI_VERSION: ${{ inputs.cli-version }}
+        INPUT_CLI_TOKEN: ${{ inputs.cli-token }}
+      run: "${GITHUB_ACTION_PATH}/scripts/run.sh"

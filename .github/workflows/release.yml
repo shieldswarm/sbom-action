@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run tests
+        run: bash tests/test_run.sh
+      - name: Update floating major tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Skip floating major tag update for pre-releases (e.g. v1.0.0-rc.1).
+          if [[ "${TAG}" == *-* ]]; then
+            echo "Pre-release tag ${TAG}; skipping floating major tag update."
+            exit 0
+          fi
+          MAJOR_TAG="${TAG%%.*}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -fa "${MAJOR_TAG}" -m "Release ${TAG}"
+          git push origin "refs/tags/${MAJOR_TAG}" --force
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "${TAG}" --generate-notes
