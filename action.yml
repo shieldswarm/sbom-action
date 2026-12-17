@@ -17,7 +17,7 @@ inputs:
     description: "Path to a CycloneDX JSON (1.4-1.7) or SPDX JSON (2.2-2.3) SBOM file (plain or gzip-compressed)."
     required: true
   endpoints:
-    description: "Public endpoints served by this software, such as api.example.com or api.example.com/auth (newline- or comma-separated, 1 to 20)."
+    description: "Public hostnames served by this software, such as api.example.com, with no scheme or path (newline- or comma-separated, 1 to 20)."
     required: true
   subject:
     description: "Subject key without tag or digest (e.g. github.com/acme/api or ghcr.io/acme/api). Auto-detected from GITHUB_REPOSITORY when subject-kind is repository."
